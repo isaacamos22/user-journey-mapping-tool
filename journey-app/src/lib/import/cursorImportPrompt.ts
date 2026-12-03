@@ -39,6 +39,16 @@ After all applies: report **every** journey \`title\`, \`/journeys/<id>/map\`, a
 
 Apply writes \`StepFlowLink\` + action lanes so the map matches the grid.
 
+### Map connectors (FigJam fidelity — what apply + canvas draw)
+
+- **In-lane chain** (\`continues\` between adjacent actions in one \`actionLane\`): **rounded orthogonal** elbows (exit right → vertical stub at midpoint → enter left). Stubs align at the action-card handle band when cards share a row.
+- **Lane wrap** (next sticky is to the **right** but on another Y row): still **one lane** + one connector chain; layout uses Dagre LR ranks — do **not** split lanes for row wrap alone.
+- **Drop-down branch** (connector leaves **bottom** and re-enters **top** of another sticky in the **same column**): keep both actions in the right phase; wire continues links in order — canvas uses **bottom/top** handles (not left/right).
+- **Merge** (2+ connectors into one sticky): branch feeders in separate \`actionLane\` values; trunk on merge target with \`continuesAfter\` listing branch head keys; map draws a **shared merge spine** into the target card.
+- **Skip / rejoin** (non-adjacent continues in the same phase): \`StepFlowLink\` with **left gutter** routing so wires do not cut through sibling cards.
+- **Cross-phase** FigJam arrows: \`continuesTo\` on the source action; map routes through the **phase corridor** between columns. \`kind: "alternate"\` → dashed edge style.
+- **Import checklist for wires:** every FigJam connector arrow that defines order, branch, merge, shortcut, or alternate path must become either (a) adjacent \`actions[]\` order plus lane backfill, (b) \`continuesAfter\` on the merge sticky, or (c) \`continuesTo\` on the source — missing links produce a disconnected or flattened map.
+
 ## How **Home** renders the journey (match \`title\` + cover to this)
 
 After import, the journey appears on **Home** as a **portrait poster tile** (2:3, Netflix-style row). The tile shows:

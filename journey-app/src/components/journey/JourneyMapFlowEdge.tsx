@@ -21,6 +21,8 @@ export type JourneyMapFlowEdgeData = {
   bundleCount?: number;
   busY?: number;
   mergeJoinX?: number;
+  gapX?: number;
+  gutterX?: number;
   sourcePosition?: Position;
   targetPosition?: Position;
 };
@@ -49,10 +51,9 @@ export function JourneyMapFlowEdge({
     (srcPos === Position.Right && tgtPos === Position.Left) ||
     (srcPos === Position.Left && tgtPos === Position.Right);
 
-  const useStraightHorizontal =
-    isHorizontalLR &&
-    (route === "chain" ||
-      (route === "flow" && Math.abs(sourceY - targetY) < 32));
+  const yDelta = Math.abs(sourceY - targetY);
+  const useStraightFlow =
+    route === "flow" && isHorizontalLR && yDelta < 8;
 
   let path: string;
   if (route === "merge") {
@@ -81,9 +82,49 @@ export function JourneyMapFlowEdge({
       bundleCount,
       busY: data?.busY,
     });
-  } else if (useStraightHorizontal) {
-    const y = (sourceY + targetY) / 2;
-    path = `M ${sourceX} ${y} L ${targetX} ${y}`;
+  } else if (route === "crossPhase" && data?.gapX != null) {
+    path = buildMapFlowEdgePath({
+      sourceX,
+      sourceY,
+      targetX,
+      targetY,
+      sourcePosition: srcPos,
+      targetPosition: tgtPos,
+      route: "crossPhase",
+      gapX: data.gapX,
+      bundleIndex,
+      bundleCount,
+    });
+  } else if (route === "crossLane" && data?.gutterX != null) {
+    path = buildMapFlowEdgePath({
+      sourceX,
+      sourceY,
+      targetX,
+      targetY,
+      sourcePosition: srcPos,
+      targetPosition: tgtPos,
+      route: "crossLane",
+      gutterX: data.gutterX,
+      bundleIndex,
+      bundleCount,
+    });
+  } else if (route === "chain" && isHorizontalLR) {
+    path = buildMapFlowEdgePath({
+      sourceX,
+      sourceY,
+      targetX,
+      targetY,
+      sourcePosition: srcPos,
+      targetPosition: tgtPos,
+      route: "chain",
+      bundleIndex,
+      bundleCount,
+    });
+  } else if (useStraightFlow) {
+    const pad = 12;
+    const ex = sourceX + (srcPos === Position.Right ? pad : -pad);
+    const ix = targetX + (tgtPos === Position.Left ? -pad : pad);
+    path = `M ${sourceX} ${sourceY} L ${ex} ${sourceY} L ${ix} ${targetY} L ${targetX} ${targetY}`;
   } else {
     const src = padFlowHandle(sourceX, sourceY, srcPos);
     const tgt = padFlowHandle(targetX, targetY, tgtPos);

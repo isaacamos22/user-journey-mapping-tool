@@ -21,7 +21,17 @@ export function resolveFlowHandlePositions(
   const dx = tc.x - sc.x;
   const dy = tc.y - sc.y;
 
+  const verticalDominant =
+    Math.abs(dy) > Math.max(40, Math.abs(dx) * 0.82) && Math.abs(dy) > 36;
+
+  /** FigJam-style lane wrap: target to the right exits L/R with vertical elbows (not drop-down branches). */
+  const targetMostlyRight =
+    !verticalDominant &&
+    target.x > source.x + source.width * 0.2 &&
+    tc.x > sc.x + 12;
+
   const horizontal =
+    targetMostlyRight ||
     Math.abs(dx) >= Math.abs(dy) * 0.72 ||
     (Math.abs(dy) < 32 && Math.abs(dx) > 40);
 

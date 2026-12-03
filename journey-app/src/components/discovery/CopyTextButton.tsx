@@ -14,7 +14,7 @@ export function CopyTextButton({ text, label = "Copy" }: { text: string; label?:
         setCopied(true);
         window.setTimeout(() => setCopied(false), 1500);
       }}
-      className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 text-[11px] font-semibold text-brand hover:bg-surface-container"
+      className="inline-flex items-center gap-1 rounded-md border-0 bg-transparent px-2 py-1 text-[11px] font-semibold text-brand hover:bg-surface-container"
     >
       {copied ? <Check className="h-3 w-3" aria-hidden /> : <Copy className="h-3 w-3" aria-hidden />}
       {copied ? "Copied" : label}

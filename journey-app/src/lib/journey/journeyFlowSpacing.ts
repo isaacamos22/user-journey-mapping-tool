@@ -14,6 +14,9 @@ export const JOURNEY_FLOW_INLINE_GAP_PX = 12;
 /** Map node content width (must match `.journey-canvas` node CSS). */
 export const JOURNEY_MAP_NODE_WIDTH_PX = 304;
 
+/** Flow handle anchor from card top (icon + label band); keeps L/R stubs aligned in a lane row. */
+export const JOURNEY_MAP_ACTION_FLOW_HANDLE_TOP_PX = 44;
+
 export const STEP_COLUMN_WIDTH_PX = 300;
 export const ACTION_CARD_WIDTH_PX = STEP_COLUMN_WIDTH_PX;
 export const SIBLING_ADD_BUTTON_PX = 44;

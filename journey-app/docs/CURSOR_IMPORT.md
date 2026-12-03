@@ -28,7 +28,8 @@ Quick reference:
 - **`importQuality.sourceKind`** — use `"figjam"` or `"cursor-json"` on workshop imports so apply skips AI rewrites and invented opportunities.
 - **Sparse columns** — `"coverage": "sparse"` (title only); no invented stickies; note in `sourceNotes`.
 - **Partial columns** — actions captured but goals/feelings/pain/suggestions not filled yet → `"coverage": "partial"`; leave those fields out; map shows behavior only until the workshop catches up.
-- **PDF / FigJam MCP** — column → phase, connectors → order, parallel rows → `actionLane`; `importQuality` in JSON. Apply: lanes + `StepFlowLink`; header **Import clean** vs **FigJam cleanup**.
+- **PDF / FigJam MCP** — column → phase; **trace every connector** → `actionLane` order, `continuesAfter` (merge), `continuesTo` (cross-phase / shortcuts, `kind: "alternate"` for dashed). Apply: lanes + `StepFlowLink`; map draws chain elbows, merge spines, lane gutters, and phase corridors (see [JOURNEY_FLOW_GRAPH.md](./JOURNEY_FLOW_GRAPH.md)).
+- **`importQuality`** in JSON; header **Import clean** vs **FigJam cleanup** after apply.
 - **Re-import:** `npx tsx scripts/reimport-by-title.ts "<title>" .cursor-import/<file>.json` then hard-refresh Home.
 
 Example workshop-shaped JSON: [examples/cursor-import-workshop-grid.json](./examples/cursor-import-workshop-grid.json)

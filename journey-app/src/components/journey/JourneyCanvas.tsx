@@ -30,6 +30,8 @@ import {
   unifyMergeTrunkRuns,
 } from "@/lib/journey/actionFlowLayout";
 import {
+  assignCrossFlowRoutes,
+  assignMergeFeederRoutes,
   edgeBundleIndex,
   registerEdgeBundle,
 } from "@/lib/journey/mapFlowEdgeGeometry";
@@ -50,6 +52,7 @@ import {
 import type { FlowLink } from "@/lib/journey/flowLinks";
 import {
   JOURNEY_MAP_ACTION_H_GAP_PX,
+  JOURNEY_MAP_ACTION_FLOW_HANDLE_TOP_PX,
   JOURNEY_MAP_CARD_GAP_PX,
   JOURNEY_MAP_NODE_WIDTH_PX,
 } from "@/lib/journey/journeyFlowSpacing";
@@ -136,8 +139,7 @@ const handleClass =
 const PHASE_FLOW_HANDLE_TOP_PX = 52;
 const phaseFlowHandleStyle = { top: PHASE_FLOW_HANDLE_TOP_PX };
 /** Same anchor on sibling action cards in one lane (icon + label band). */
-const ACTION_FLOW_HANDLE_TOP_PX = 44;
-const actionFlowHandleStyle = { top: ACTION_FLOW_HANDLE_TOP_PX };
+const actionFlowHandleStyle = { top: JOURNEY_MAP_ACTION_FLOW_HANDLE_TOP_PX };
 
 const wrapText = "min-w-0 max-w-full whitespace-normal break-words";
 
@@ -415,6 +417,13 @@ function JourneyCanvasNode({
               className={`${handleClass} !bg-brand`}
               style={actionFlowHandleStyle}
             />
+            <Handle
+              type="target"
+              position={Position.Bottom}
+              id="flow-in-bottom"
+              className={`${handleClass} !bg-brand`}
+              style={actionFlowHandleStyle}
+            />
           </>
         ) : null}
         {data.showFlowOut ? (
@@ -423,6 +432,13 @@ function JourneyCanvasNode({
               type="source"
               position={Position.Right}
               id="flow-out"
+              className={`${handleClass} !bg-brand`}
+              style={actionFlowHandleStyle}
+            />
+            <Handle
+              type="source"
+              position={Position.Top}
+              id="flow-out-top"
               className={`${handleClass} !bg-brand`}
               style={actionFlowHandleStyle}
             />
@@ -489,6 +505,13 @@ function JourneyCanvasNode({
                 className={`${handleClass} !bg-brand`}
                 style={actionFlowHandleStyle}
               />
+              <Handle
+                type="target"
+                position={Position.Bottom}
+                id="flow-in-bottom"
+                className={`${handleClass} !bg-brand`}
+                style={actionFlowHandleStyle}
+              />
             </>
           ) : null}
           {data.showFlowOut ? (
@@ -497,6 +520,13 @@ function JourneyCanvasNode({
                 type="source"
                 position={Position.Right}
                 id="flow-out"
+                className={`${handleClass} !bg-brand`}
+                style={actionFlowHandleStyle}
+              />
+              <Handle
+                type="source"
+                position={Position.Top}
+                id="flow-out-top"
                 className={`${handleClass} !bg-brand`}
                 style={actionFlowHandleStyle}
               />
@@ -1199,7 +1229,21 @@ function buildGraph(
       )
     : edges;
 
-  const wiredEdges = flowEdges.map((e) => {
+  const cardLeftByStepId = new Map<string, number>();
+  const sourceYByStepId = new Map<string, number>();
+  for (const s of steps) {
+    const p = positions.get(s.id);
+    if (!p) continue;
+    cardLeftByStepId.set(s.id, p.x);
+    sourceYByStepId.set(s.id, p.y + JOURNEY_MAP_ACTION_FLOW_HANDLE_TOP_PX);
+  }
+
+  const routedFlowEdges = assignCrossFlowRoutes(
+    assignMergeFeederRoutes(flowEdges, cardLeftByStepId, sourceYByStepId),
+    positions
+  );
+
+  const wiredEdges = routedFlowEdges.map((e) => {
     if (e.data?.route === "nest") return e;
     if (e.sourceHandle === "nest-out" && e.targetHandle === "nest-in") {
       return {

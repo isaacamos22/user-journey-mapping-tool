@@ -341,12 +341,17 @@ export function buildMapFlowEdgePath(input: MapFlowEdgeGeometryInput): string {
   if (route === "chain") {
     const ex = sourceX + MAP_EDGE_HANDLE_PAD_PX;
     const ix = targetX - MAP_EDGE_HANDLE_PAD_PX;
-    if (Math.abs(sourceY - targetY) < 6) {
+    const sy = sourceY;
+    const ty = targetY;
+    if (Math.abs(sy - ty) < 6) {
       return withRoundedCorners(
-        `M ${sourceX} ${sourceY} L ${ex} ${sourceY} L ${ix} ${targetY} L ${targetX} ${targetY}`
+        `M ${sourceX} ${sy} L ${ex} ${sy} L ${ix} ${ty} L ${targetX} ${ty}`
       );
     }
-    return `M ${sourceX} ${sourceY} L ${targetX} ${targetY}`;
+    const midX = ex + Math.max(28, (ix - ex) * 0.5) + offset;
+    return withRoundedCorners(
+      `M ${sourceX} ${sy} L ${ex} ${sy} L ${midX} ${sy} L ${midX} ${ty} L ${ix} ${ty} L ${targetX} ${ty}`
+    );
   }
 
   if (route === "nest") {
@@ -488,6 +493,61 @@ export function assignMergeFeederRoutes<T extends MapFlowEdgeLike>(
         mergeJoinX: joinX,
         bundleIndex: bundleIndex >= 0 ? bundleIndex : 0,
         bundleCount: group.length,
+      },
+    };
+  });
+}
+
+/**
+ * FigJam-style cross wires: phase corridor between columns, left gutter within a column.
+ */
+export function assignCrossFlowRoutes<T extends MapFlowEdgeLike>(
+  edges: T[],
+  positions: Map<string, { x: number; y: number }>
+): T[] {
+  return edges.map((e) => {
+    if (!e.id.startsWith("e-flowlink-")) return e;
+    const existingRoute = e.data?.route as string | undefined;
+    if (existingRoute === "merge") return e;
+
+    const sp = positions.get(e.source);
+    const tp = positions.get(e.target);
+    if (!sp || !tp) return e;
+
+    const dx = tp.x - sp.x;
+    const dy = tp.y - sp.y;
+    const sameColumn = Math.abs(dx) < 36;
+    const verticalBranch =
+      sameColumn && Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx) * 1.2;
+
+    if (verticalBranch) {
+      return e;
+    }
+
+    if (Math.abs(dx) > JOURNEY_MAP_NODE_WIDTH_PX * 0.55) {
+      const gapX = phaseCorridorGapX(
+        sp.x,
+        tp.x,
+        JOURNEY_MAP_NODE_WIDTH_PX
+      );
+      return {
+        ...e,
+        data: {
+          ...(e.data as object),
+          route: "crossPhase",
+          gapX,
+        },
+      };
+    }
+
+    const gutterX =
+      Math.min(sp.x, tp.x) - MAP_EDGE_GUTTER_INSET_PX - MAP_EDGE_HANDLE_PAD_PX;
+    return {
+      ...e,
+      data: {
+        ...(e.data as object),
+        route: "crossLane",
+        gutterX,
       },
     };
   });
