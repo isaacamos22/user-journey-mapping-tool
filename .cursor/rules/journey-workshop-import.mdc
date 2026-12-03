@@ -35,7 +35,7 @@ One FigJam board, PDF, or zip often holds **several** user journeys (separate se
 
 **Map layout:** One root step per column + nested `actions[]` in **lanes** (`actionLane`, continues links). Friction and opportunity **bullets** render on phase cards only.
 
-**Connectors → map wires:** Trace FigJam arrows end-to-end. Adjacent stickies in one lane → ordered `actions[]` (apply creates `StepFlowLink` chain edges). **Merge** → `continuesAfter` on the shared sticky. **Cross-column / skip / alternate** → `continuesTo` on the source (`kind: "alternate"` when dashed). One vertical wrap in a lane stays **one** `actionLane`. Missing links flatten or disconnect the map — see `journey-app/docs/JOURNEY_FLOW_GRAPH.md`.
+**Connectors → map wires:** The map draws a line **only** for persisted `StepFlowLink` rows from apply — **not** because stickies stack vertically or sit on the same row without a FigJam arrow. Trace every connector: in-lane hops → same `actionLane` + chain links; **no arrow** between parallel rows → **different lanes**, no `continuesTo`/`continuesAfter` between them. **Merge** → `continuesAfter`; **cross/skip/alternate** → `continuesTo`. See `journey-app/docs/JOURNEY_FLOW_GRAPH.md`.
 
 **Combined stacks:** One stack per parallel lane — set `actionRunBlurb` on the **first action in each lane** (not one phase blurb for every stack). Single-lane phases: `actionRunBlurb` on the root step.
 

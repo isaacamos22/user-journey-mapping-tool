@@ -100,7 +100,7 @@ export function JourneyMapNodeBody({
           ) : null}
           {isDetail && s.touchpoint ? (
             <p
-              className={`journey-map-body mt-1 text-foreground/75 journey-map-tier-foldable ${wrapText}`}
+              className={`journey-map-body mt-1 journey-map-tier-foldable ${wrapText}`}
             >
               Place · {s.touchpoint}
             </p>

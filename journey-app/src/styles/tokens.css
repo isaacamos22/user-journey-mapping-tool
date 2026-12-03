@@ -1,20 +1,28 @@
 @import "tailwindcss";
+@import "./accessibility.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light: body/secondary text ≥4.5:1 on --surface / --canvas; UI borders ≥3:1 on --surface. */
 :root {
   --brand: #0014dc;
   --brand-hover: #0012b8;
   --brand-container: #e8ebfd;
   --on-brand: #ffffff;
+  --on-brand-container: #000f7a;
   --surface: #ffffff;
   --canvas: #f5f7fa;
   --surface-container: #f1f5f9;
   --surface-container-high: #e8edf4;
   --foreground: #0f172a;
-  --on-surface-variant: #334155;
-  --muted: #475569;
-  --muted-subtle: #64748b;
-  --border: #cbd5e1;
-  --outline: #94a3b8;
+  --on-surface-variant: #2a3548;
+  --muted: #3b4a5f;
+  --muted-subtle: #4d5e73;
+  --border: #9aa8b8;
+  --outline: #5c6d82;
+  --map-flow-edge-primary: #0014dc;
+  --map-flow-edge-alternate: #5a6472;
+  --map-flow-edge-muted: #4d5968;
   --background: var(--canvas);
   --elevation-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
   --elevation-2: 0 2px 6px rgb(15 23 42 / 0.08), 0 4px 12px rgb(15 23 42 / 0.06);
@@ -27,7 +35,7 @@
   --ios-card: #ffffff;
   --ios-fill-tertiary: rgba(118, 118, 128, 0.12);
   --ios-fill-quaternary: rgba(116, 116, 128, 0.08);
-  --ios-label-secondary: rgba(60, 60, 67, 0.6);
+  --ios-label-secondary: #3b4a5f;
   --ios-separator: rgba(60, 60, 67, 0.11);
   --ios-card-shadow: 0 4px 22px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.04);
   --ios-card-shadow-sm: 0 1px 4px rgb(0 0 0 / 0.05);
@@ -39,11 +47,51 @@
   --journey-map-card: #ffffff;
 }
 
+.dark {
+  --brand: #7b93ff;
+  --brand-hover: #96a8ff;
+  --brand-container: #1a2248;
+  --on-brand: #ffffff;
+  --on-brand-container: #e2e9ff;
+  --surface: #161b26;
+  --canvas: #0c0f14;
+  --surface-container: #1c2330;
+  --surface-container-high: #252d3d;
+  --foreground: #eef1f6;
+  --on-surface-variant: #c5cdd9;
+  --muted: #b4bece;
+  --muted-subtle: #9aa8bc;
+  --border: #46566c;
+  --outline: #7d8da3;
+  --map-flow-edge-primary: #b4c6ff;
+  --map-flow-edge-alternate: #c5d1e3;
+  --map-flow-edge-muted: #b0bdd2;
+  --background: var(--canvas);
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.28);
+  --elevation-2: 0 2px 8px rgb(0 0 0 / 0.4), 0 6px 16px rgb(0 0 0 / 0.28);
+  --elevation-3: 0 12px 32px rgb(0 0 0 / 0.45);
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand);
+  --ios-grouped-bg: #0e1118;
+  --ios-card: #1a2030;
+  --ios-fill-tertiary: rgba(120, 130, 150, 0.22);
+  --ios-fill-quaternary: rgba(120, 130, 150, 0.14);
+  --ios-label-secondary: #b4bece;
+  --ios-separator: rgba(210, 215, 225, 0.14);
+  --ios-card-shadow: 0 4px 22px rgb(0 0 0 / 0.35), 0 1px 2px rgb(0 0 0 / 0.25);
+  --ios-card-shadow-sm: 0 1px 4px rgb(0 0 0 / 0.3);
+  --journey-map-elevation: 0 2px 14px rgb(0 0 0 / 0.32), 0 1px 3px rgb(0 0 0 / 0.22);
+  --journey-map-elevation-focus: 0 6px 24px rgb(0 0 0 / 0.42), 0 2px 8px rgb(0 0 0 / 0.28);
+  --journey-map-root-border: rgba(210, 215, 225, 0.12);
+  --journey-map-canvas: #0e1118;
+  --journey-map-card: #1a2030;
+}
+
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-container: var(--brand-container);
   --color-on-brand: var(--on-brand);
+  --color-on-brand-container: var(--on-brand-container);
   --color-surface: var(--surface);
   --color-canvas: var(--canvas);
   --color-surface-container: var(--surface-container);
@@ -67,8 +115,6 @@
 body {
   background: var(--canvas);
   color: var(--foreground);
-  font-size: 0.9375rem;
-  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -204,8 +250,8 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 2.25rem;
-    min-height: 2.25rem;
+    min-width: var(--touch-target-comfortable);
+    min-height: var(--touch-target-comfortable);
     border-radius: 0.5rem;
     color: inherit;
   }
@@ -252,6 +298,19 @@ body {
   .m3-btn-filled:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);
+  }
+
+  .m3-btn-filled:disabled {
+    cursor: not-allowed;
+    background: var(--surface-container-high);
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .m3-btn-text:disabled {
+    cursor: not-allowed;
+    color: var(--muted-subtle);
+    opacity: 1;
   }
 
   .m3-section-toggle {

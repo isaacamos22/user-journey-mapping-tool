@@ -63,7 +63,7 @@ export default async function LoginPage({
             </button>
           </form>
         ) : (
-          <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">
+          <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4 dark:text-amber-100 dark:bg-amber-950/45 dark:border-amber-800/55">
             Entra is not configured. Set AUTH_MICROSOFT_ENTRA_ID_* in the environment for production.
           </p>
         )}

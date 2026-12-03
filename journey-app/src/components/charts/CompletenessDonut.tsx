@@ -58,7 +58,7 @@ export function CompletenessDonut({
         {depth ? (
           <span className="summary-kpi-label normal-case tracking-wide">{depth}</span>
         ) : metricLabel ? (
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">{metricLabel}</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted">{metricLabel}</span>
         ) : null}
       </div>
     </div>

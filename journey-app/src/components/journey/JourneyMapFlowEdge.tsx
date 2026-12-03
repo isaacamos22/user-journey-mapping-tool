@@ -1,25 +1,25 @@
 "use client";
 
-import { BaseEdge, getSmoothStepPath, Position, type EdgeProps } from "reactflow";
-import {
-  buildMapFlowEdgePath,
-  MAP_EDGE_BUNDLE_GAP_PX,
-  MAP_EDGE_CORNER_RADIUS_PX,
-  MAP_EDGE_PHASE_CORNER_RADIUS_PX,
-  padFlowHandle,
-  type MapFlowEdgeRoute,
-} from "@/lib/journey/mapFlowEdgeGeometry";
+import { BaseEdge, getBezierPath, Position, type EdgeProps } from "reactflow";
+import type { MapFlowEdgeRoute } from "@/lib/journey/mapFlowEdgeGeometry";
 
-function bundleOffsetPx(index: number, count: number): number {
-  if (count <= 1) return 0;
-  return (index - (count - 1) / 2) * MAP_EDGE_BUNDLE_GAP_PX;
+/** Gentle cubic-bezier links (React Flow default edge style). */
+function bezierCurvature(
+  route: MapFlowEdgeRoute,
+  bundleIndex: number,
+  bundleCount: number
+): number {
+  const base =
+    route === "phase" ? 0.22 : route === "crossPhase" || route === "crossLane" ? 0.26 : 0.2;
+  if (bundleCount <= 1) return base;
+  const spread = (bundleIndex - (bundleCount - 1) / 2) * 0.055;
+  return Math.min(0.38, Math.max(0.14, base + spread));
 }
 
 export type JourneyMapFlowEdgeData = {
   route?: MapFlowEdgeRoute;
   bundleIndex?: number;
   bundleCount?: number;
-  busY?: number;
   mergeJoinX?: number;
   gapX?: number;
   gutterX?: number;
@@ -27,7 +27,6 @@ export type JourneyMapFlowEdgeData = {
   targetPosition?: Position;
 };
 
-/** Dagre layout + smooth-step / org-chart routing (React Flow standard pattern). */
 export function JourneyMapFlowEdge({
   id,
   sourceX,
@@ -47,100 +46,19 @@ export function JourneyMapFlowEdge({
   const srcPos = data?.sourcePosition ?? sourcePosition ?? Position.Right;
   const tgtPos = data?.targetPosition ?? targetPosition ?? Position.Left;
 
-  const isHorizontalLR =
-    (srcPos === Position.Right && tgtPos === Position.Left) ||
-    (srcPos === Position.Left && tgtPos === Position.Right);
+  const isNest = route === "nest";
+  const sourcePositionFinal = isNest ? Position.Bottom : srcPos;
+  const targetPositionFinal = isNest ? Position.Top : tgtPos;
 
-  const yDelta = Math.abs(sourceY - targetY);
-  const useStraightFlow =
-    route === "flow" && isHorizontalLR && yDelta < 8;
-
-  let path: string;
-  if (route === "merge") {
-    path = buildMapFlowEdgePath({
-      sourceX,
-      sourceY,
-      targetX,
-      targetY,
-      sourcePosition: srcPos,
-      targetPosition: tgtPos,
-      route: "merge",
-      bundleIndex,
-      bundleCount,
-      mergeJoinX: data?.mergeJoinX,
-    });
-  } else if (route === "nest") {
-    path = buildMapFlowEdgePath({
-      sourceX,
-      sourceY,
-      targetX,
-      targetY,
-      sourcePosition: Position.Bottom,
-      targetPosition: Position.Top,
-      route: "nest",
-      bundleIndex,
-      bundleCount,
-      busY: data?.busY,
-    });
-  } else if (route === "crossPhase" && data?.gapX != null) {
-    path = buildMapFlowEdgePath({
-      sourceX,
-      sourceY,
-      targetX,
-      targetY,
-      sourcePosition: srcPos,
-      targetPosition: tgtPos,
-      route: "crossPhase",
-      gapX: data.gapX,
-      bundleIndex,
-      bundleCount,
-    });
-  } else if (route === "crossLane" && data?.gutterX != null) {
-    path = buildMapFlowEdgePath({
-      sourceX,
-      sourceY,
-      targetX,
-      targetY,
-      sourcePosition: srcPos,
-      targetPosition: tgtPos,
-      route: "crossLane",
-      gutterX: data.gutterX,
-      bundleIndex,
-      bundleCount,
-    });
-  } else if (route === "chain" && isHorizontalLR) {
-    path = buildMapFlowEdgePath({
-      sourceX,
-      sourceY,
-      targetX,
-      targetY,
-      sourcePosition: srcPos,
-      targetPosition: tgtPos,
-      route: "chain",
-      bundleIndex,
-      bundleCount,
-    });
-  } else if (useStraightFlow) {
-    const pad = 12;
-    const ex = sourceX + (srcPos === Position.Right ? pad : -pad);
-    const ix = targetX + (tgtPos === Position.Left ? -pad : pad);
-    path = `M ${sourceX} ${sourceY} L ${ex} ${sourceY} L ${ix} ${targetY} L ${targetX} ${targetY}`;
-  } else {
-    const src = padFlowHandle(sourceX, sourceY, srcPos);
-    const tgt = padFlowHandle(targetX, targetY, tgtPos);
-    const radius =
-      route === "phase" ? MAP_EDGE_PHASE_CORNER_RADIUS_PX : MAP_EDGE_CORNER_RADIUS_PX;
-    [path] = getSmoothStepPath({
-      sourceX: src.x,
-      sourceY: src.y,
-      targetX: tgt.x,
-      targetY: tgt.y,
-      sourcePosition: srcPos,
-      targetPosition: tgtPos,
-      borderRadius: radius,
-      offset: bundleOffsetPx(bundleIndex, bundleCount),
-    });
-  }
+  const [path] = getBezierPath({
+    sourceX,
+    sourceY,
+    targetX,
+    targetY,
+    sourcePosition: sourcePositionFinal,
+    targetPosition: targetPositionFinal,
+    curvature: bezierCurvature(route, bundleIndex, bundleCount),
+  });
 
   return (
     <BaseEdge

@@ -62,7 +62,7 @@ function MapPresenceLayerInner({ containerRef }: { containerRef: React.RefObject
               <path d="M3 2 L3 18 L7 14 L11 22 L13 21 L9 13 L16 13 Z" fill={color} stroke="#fff" strokeWidth="1" />
             </svg>
             <span
-              className="ml-3 -mt-1 inline-block rounded-md px-1.5 py-0.5 text-[10px] font-medium text-white shadow-sm whitespace-nowrap"
+              className="ml-3 -mt-1 inline-block rounded-md px-1.5 py-0.5 text-xs font-medium text-white shadow-sm whitespace-nowrap"
               style={{ backgroundColor: color }}
             >
               {name}

@@ -56,10 +56,10 @@ export function CursorDiscoveryPanel({
       <div className="space-y-2">
         {minimal ? (
           scope?.length ? (
-            <p className="text-[11px] text-muted">{scope.length} item(s) in scope</p>
+            <p className="text-xs text-muted">{scope.length} item(s) in scope</p>
           ) : null
         ) : (
-          <p className="text-[11px] leading-snug text-muted">
+          <p className="text-xs leading-snug text-muted">
             Map → copy prompt → Cursor → refresh.
           </p>
         )}
@@ -82,7 +82,7 @@ export function CursorDiscoveryPanel({
             {copied ? "Copied" : `Copy prompt (${scope.length} in scope)`}
           </button>
         ) : minimal ? null : (
-          <p className="text-[11px] text-muted">Pick scope on the map first.</p>
+          <p className="text-xs text-muted">Pick scope on the map first.</p>
         )}
       </div>
     );
@@ -115,7 +115,7 @@ export function DiscoveryPromptBlock({
     <div className="space-y-2 rounded-xl border border-border bg-surface p-5">
       <p className="text-xs font-medium uppercase tracking-wide text-muted">Prompt for Cursor</p>
       <pre
-        className={`overflow-y-auto rounded-lg border border-border bg-canvas/80 p-3 text-[11px] leading-relaxed text-foreground whitespace-pre-wrap font-mono overlay-scrollbar ${previewClassName}`}
+        className={`overflow-y-auto rounded-lg border border-border bg-canvas/80 p-3 text-xs leading-relaxed text-foreground whitespace-pre-wrap font-mono overlay-scrollbar ${previewClassName}`}
       >
         {prompt}
       </pre>

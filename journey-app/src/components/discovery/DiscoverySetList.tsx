@@ -6,7 +6,7 @@ import {
   ChevronRight,
   FileText,
   Layers,
-  ListTree,
+  Sparkles,
   MoreVertical,
   PanelLeftClose,
   ScrollText,
@@ -225,43 +225,66 @@ export function DiscoverySetList({
       aria-label="Discovery tree"
     >
       <div className="shrink-0 space-y-2 border-b border-border p-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <ListTree className="h-4 w-4 shrink-0 text-brand" aria-hidden />
-            <h3 className="text-sm font-semibold text-foreground">Discovery</h3>
-          </div>
-          {onCollapsePanel ? (
-            <button
-              type="button"
-              className="m3-btn-icon h-7 w-7 shrink-0 text-muted hover:text-foreground"
-              aria-label="Minimize discovery panel"
-              title="Minimize panel"
-              onClick={onCollapsePanel}
-            >
-              <PanelLeftClose className="h-4 w-4" aria-hidden />
-            </button>
-          ) : null}
-        </div>
-        <CursorDiscoveryPanel
-          journeyId={journeyId}
-          journeyTitle={journeyTitle}
-          compact
-          minimal={mapScopeMode}
-          scope={scope}
-          mapReady={mapReady}
-          onStartFromMap={onStartFromMap}
-        />
-        {error ? <p className="text-xs text-red-700">{error}</p> : null}
-        <p className="text-xs text-muted">
-          {mapScopeMode
-            ? "Select a requirement to view and edit."
-            : "Select a requirement to edit."}
-        </p>
+        {!mapScopeMode ? (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <Sparkles className="h-4 w-4 shrink-0 text-brand" aria-hidden />
+                <h3 className="text-sm font-semibold text-foreground">Discovery</h3>
+              </div>
+              {onCollapsePanel ? (
+                <button
+                  type="button"
+                  className="m3-btn-icon h-7 w-7 shrink-0 text-muted hover:text-foreground"
+                  aria-label="Minimize discovery panel"
+                  title="Minimize panel"
+                  onClick={onCollapsePanel}
+                >
+                  <PanelLeftClose className="h-4 w-4" aria-hidden />
+                </button>
+              ) : null}
+            </div>
+            <CursorDiscoveryPanel
+              journeyId={journeyId}
+              journeyTitle={journeyTitle}
+              compact
+              scope={scope}
+              mapReady={mapReady}
+              onStartFromMap={onStartFromMap}
+            />
+            {error ? <p className="text-xs text-red-700">{error}</p> : null}
+            <p className="text-xs text-muted">Select a requirement to edit.</p>
+          </>
+        ) : (
+          <>
+            <p className="text-xs leading-snug text-muted">
+              Select points on the canvas — phase cards, friction bullets, or opportunities. Open
+              the{" "}
+              <span className="font-semibold text-foreground">Selected</span> tab to review scope and
+              copy your Cursor prompt.
+            </p>
+            {error ? <p className="text-xs text-red-700">{error}</p> : null}
+            <p className="text-xs text-muted">Select a requirement below to view and edit.</p>
+          </>
+        )}
       </div>
 
       <div className="overlay-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-2">
-        {batches.length === 0 && !mapScopeMode ? (
-          <p className="px-2 py-4 text-center text-[11px] leading-snug text-muted">No sets yet.</p>
+        {batches.length === 0 ? (
+          mapScopeMode ? (
+            <div
+              className="mx-1 rounded-lg border border-dashed border-border/80 bg-surface-container/40 px-3 py-5 text-center"
+              role="status"
+            >
+              <p className="text-xs font-medium text-foreground">Nothing on the map yet</p>
+              <p className="mt-1.5 text-xs leading-snug text-muted">
+                Click map points to add them to scope, then use Selected to copy a discovery prompt.
+                New requirements appear here after you refresh from Cursor.
+              </p>
+            </div>
+          ) : (
+            <p className="px-2 py-4 text-center text-xs leading-snug text-muted">No sets yet.</p>
+          )
         ) : (
           <div className="discovery-tree-modern">
             <ul className="discovery-tree">

@@ -56,10 +56,10 @@ export function JourneyNav({
               key={l.href}
               href={`/journeys/${journeyId}/${l.href}`}
               className={cn(
-                "flex items-center gap-1 rounded-md px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-medium whitespace-nowrap",
+                "flex items-center gap-1 rounded-md px-1.5 sm:px-2 py-1 text-xs font-medium whitespace-nowrap",
                 isActive(l)
                   ? "bg-white text-brand"
-                  : "text-white/90 hover:bg-white/15"
+                  : "text-white hover:bg-white/15"
               )}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />

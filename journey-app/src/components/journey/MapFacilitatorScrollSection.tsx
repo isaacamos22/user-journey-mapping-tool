@@ -73,13 +73,13 @@ export function MapFacilitatorScrollSection({
         >
           {label}
         </p>
-        <span className="shrink-0 text-[11px] font-medium text-foreground/55 tabular-nums">
+        <span className="shrink-0 text-xs font-medium text-muted tabular-nums">
           {count}
         </span>
         {canExpand ? (
           <ChevronDown
             className={cn(
-              "h-4 w-4 shrink-0 text-foreground/45 transition-transform duration-300 ease-out",
+              "h-4 w-4 shrink-0 text-muted transition-transform duration-300 ease-out",
               !isOpen && "-rotate-90"
             )}
             aria-hidden

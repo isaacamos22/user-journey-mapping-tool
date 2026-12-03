@@ -37,17 +37,20 @@ After all applies: report **every** journey \`title\`, \`/journeys/<id>/map\`, a
 - **Every user-action card** shows **where** it happens: set \`module\` + \`screen\` (or \`panel\` / \`dialog\` in \`touchpoint\`) on **each** \`actions[]\` item from the board touchpoint row, screen sticky, or inventory (e.g. \`.html\` ids in zip \`screens.csv\`). Phase card may have a summary touchpoint; nested actions still need their own place.
 - **Combined view** — **View → Combined** shows **one stack card per parallel \`actionLane\` run** (connector sibling chain), not one card per phase. Each stack body is a **distinct** summary sentence. **Do not** reuse one phase-wide blurb on every stack.
 
-Apply writes \`StepFlowLink\` + action lanes so the map matches the grid.
+Apply writes \`StepFlowLink\` rows + \`actionFlowBranchId\` (lanes). **The map draws a connector only when apply stored a flow link** — not because two stickies sit on the same Y band, stack vertically in layout, or appear consecutive in JSON.
 
 ### Map connectors (FigJam fidelity — what apply + canvas draw)
 
-- **In-lane chain** (\`continues\` between adjacent actions in one \`actionLane\`): **rounded orthogonal** elbows (exit right → vertical stub at midpoint → enter left). Stubs align at the action-card handle band when cards share a row.
-- **Lane wrap** (next sticky is to the **right** but on another Y row): still **one lane** + one connector chain; layout uses Dagre LR ranks — do **not** split lanes for row wrap alone.
-- **Drop-down branch** (connector leaves **bottom** and re-enters **top** of another sticky in the **same column**): keep both actions in the right phase; wire continues links in order — canvas uses **bottom/top** handles (not left/right).
-- **Merge** (2+ connectors into one sticky): branch feeders in separate \`actionLane\` values; trunk on merge target with \`continuesAfter\` listing branch head keys; map draws a **shared merge spine** into the target card.
-- **Skip / rejoin** (non-adjacent continues in the same phase): \`StepFlowLink\` with **left gutter** routing so wires do not cut through sibling cards.
-- **Cross-phase** FigJam arrows: \`continuesTo\` on the source action; map routes through the **phase corridor** between columns. \`kind: "alternate"\` → dashed edge style.
-- **Import checklist for wires:** every FigJam connector arrow that defines order, branch, merge, shortcut, or alternate path must become either (a) adjacent \`actions[]\` order plus lane backfill, (b) \`continuesAfter\` on the merge sticky, or (c) \`continuesTo\` on the source — missing links produce a disconnected or flattened map.
+- **No phantom wires** — If FigJam has **no arrow** between two action stickies, do **not** imply a link. Put them in **different \`actionLane\` values** when they are parallel/side paths (e.g. main row vs drop-down branch). **Never** connect a branch entry (downward sticky) to a main-row sticky unless a **visible connector** on the board says so (often branch → merge target or \`continuesTo\` rejoin).
+- **What creates a line on the map** — Each FigJam arrow (or explicit merge/cross) must become a persisted \`StepFlowLink\` on apply:
+  - **Sequential in-lane** — consecutive stickies in one traced chain → ordered \`actions[]\` in the **same \`actionLane\`**; apply links each hop (\`continues\`).
+  - **Merge** — 2+ arrows into one sticky → branch stickies on separate lanes; merge sticky with \`continuesAfter\`: \`["branchKeyA","branchKeyB"]\`.
+  - **Skip / shortcut / rejoin** in the same phase — still a \`StepFlowLink\` (non-adjacent hop); do not rely on sort order alone.
+  - **Cross-phase** — \`continuesTo\` on the **source** action ( \`kind: "alternate"\` for dashed FigJam alternatives ).
+- **Lane wrap** (next sticky to the **right** but another Y row, **same connector chain**): keep **one \`actionLane\`** and one link chain — layout may stack ranks; the wire follows **links**, not grid neighbors.
+- **Separate rows without a connector** — different lanes, **no** \`continuesAfter\` / \`continuesTo\` between them; cards may align vertically with **no** line.
+- **Rendering** — smooth **Bezier** curves handle-to-handle; parallel links fan slightly by bundle. Layout (Dagre) positions cards from link topology; **unlinked** cards are never auto-wired.
+- **Import checklist for wires:** trace every FigJam connector; for each arrow write the corresponding link semantics in JSON. Missing link → gap on the map (correct). Extra link with no board arrow → false wire (bug).
 
 ## How **Home** renders the journey (match \`title\` + cover to this)
 

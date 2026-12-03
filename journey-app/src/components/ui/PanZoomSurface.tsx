@@ -586,7 +586,7 @@ function PanZoomSurfaceInner({
         "relative h-full w-full overflow-hidden select-none",
         isPanning ? "cursor-grabbing" : "cursor-default",
         variant === "white"
-          ? "bg-white"
+          ? "bg-surface"
           : "rounded-xl border border-border bg-[radial-gradient(circle_at_1px_1px,#e2e8f0_1px,transparent_0)] [background-size:20px_20px]",
         className
       )}

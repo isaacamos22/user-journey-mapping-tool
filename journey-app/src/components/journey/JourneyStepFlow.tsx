@@ -1281,7 +1281,7 @@ function AddSiblingActionButton({
         }}
         onPointerDown={(e) => e.stopPropagation()}
       >
-        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-brand">
+        <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-brand">
           Sibling action
         </p>
         <input

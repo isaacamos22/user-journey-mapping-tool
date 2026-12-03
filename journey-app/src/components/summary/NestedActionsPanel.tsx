@@ -56,8 +56,8 @@ export function NestedActionsPanel({
                 key={step.id}
                 className={
                   tiled
-                    ? "rounded-lg border border-border/60 bg-white/80 px-3 py-2"
-                    : "rounded-lg border border-border/80 bg-white/60 p-3"
+                    ? "rounded-lg border border-border/60 bg-surface/80 px-3 py-2"
+                    : "rounded-lg border border-border/80 bg-surface/60 p-3"
                 }
               >
                 {journeyId ? (

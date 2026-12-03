@@ -56,7 +56,7 @@ export function DiscoveryMapReferenceControl({
       <button
         type="button"
         className={cn(
-          "inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 text-[11px] font-semibold text-brand hover:bg-surface-container disabled:opacity-40",
+          "inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 text-xs font-semibold text-brand hover:bg-surface-container disabled:opacity-40",
           className
         )}
         aria-label="View on map"

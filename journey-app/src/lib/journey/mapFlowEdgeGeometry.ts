@@ -99,7 +99,7 @@ export type MapFlowEdgeRoute =
   | "merge"
   | "crossPhase";
 
-export const MAP_EDGE_HANDLE_PAD_PX = 12;
+export const MAP_EDGE_HANDLE_PAD_PX = 16;
 export const MAP_EDGE_GUTTER_INSET_PX = 22;
 
 export type MapFlowEdgeGeometryInput = {
@@ -126,6 +126,7 @@ function bundleOffset(index: number, count: number): number {
   return centered * EDGE_OFFSET_SPACING_PX;
 }
 
+/** Point one stub outside the card along the handle normal. */
 export function padFlowHandle(
   x: number,
   y: number,
@@ -217,8 +218,8 @@ export function mapMergeFeederPath(
 
   if (dy < -6) {
     if (sameCol) {
-      const railX = tx + pad + 10;
-      return withRoundedCorners(`M ${sx} ${sy} L ${railX} ${sy} L ${railX} ${ty} L ${ix} ${ty} L ${tx} ${ty}`);
+      const railX = tx + pad + 18;
+      return withRoundedCorners(`M ${sx} ${sy} L ${ex} ${sy} L ${railX} ${sy} L ${railX} ${ty} L ${ix} ${ty} L ${tx} ${ty}`);
     }
     if (targetRight) {
       const railX =
@@ -233,8 +234,8 @@ export function mapMergeFeederPath(
 
   if (dy > 6) {
     if (sameCol) {
-      const railX = tx + pad + 10;
-      return withRoundedCorners(`M ${sx} ${sy} L ${railX} ${sy} L ${railX} ${ty} L ${ix} ${ty} L ${tx} ${ty}`);
+      const railX = tx + pad + 18;
+      return withRoundedCorners(`M ${sx} ${sy} L ${ex} ${sy} L ${railX} ${sy} L ${railX} ${ty} L ${ix} ${ty} L ${tx} ${ty}`);
     }
     if (targetRight) {
       const railX = joinX ?? Math.max(ex, Math.min(ix, (sx + tx) / 2));
@@ -339,18 +340,21 @@ export function buildMapFlowEdgePath(input: MapFlowEdgeGeometryInput): string {
   const offset = bundleOffset(bundleIndex, bundleCount);
 
   if (route === "chain") {
-    const ex = sourceX + MAP_EDGE_HANDLE_PAD_PX;
-    const ix = targetX - MAP_EDGE_HANDLE_PAD_PX;
-    const sy = sourceY;
-    const ty = targetY;
-    if (Math.abs(sy - ty) < 6) {
+    const srcPos = sourcePosition ?? Position.Right;
+    const tgtPos = targetPosition ?? Position.Left;
+    const exPt = padFlowHandle(sourceX, sourceY, srcPos);
+    const inPt = padFlowHandle(targetX, targetY, tgtPos);
+    if (Math.abs(sourceY - targetY) < 6) {
       return withRoundedCorners(
-        `M ${sourceX} ${sy} L ${ex} ${sy} L ${ix} ${ty} L ${targetX} ${ty}`
+        `M ${sourceX} ${sourceY} L ${exPt.x} ${exPt.y} L ${inPt.x} ${inPt.y} L ${targetX} ${targetY}`
       );
     }
-    const midX = ex + Math.max(28, (ix - ex) * 0.5) + offset;
+    const corridorMin = Math.min(exPt.x, inPt.x);
+    const corridorMax = Math.max(exPt.x, inPt.x);
+    const midX =
+      corridorMin + Math.max(32, (corridorMax - corridorMin) * 0.5) + offset;
     return withRoundedCorners(
-      `M ${sourceX} ${sy} L ${ex} ${sy} L ${midX} ${sy} L ${midX} ${ty} L ${ix} ${ty} L ${targetX} ${ty}`
+      `M ${sourceX} ${sourceY} L ${exPt.x} ${exPt.y} L ${midX} ${exPt.y} L ${midX} ${inPt.y} L ${inPt.x} ${inPt.y} L ${targetX} ${targetY}`
     );
   }
 

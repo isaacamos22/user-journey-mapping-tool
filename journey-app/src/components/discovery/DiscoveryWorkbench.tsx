@@ -60,18 +60,10 @@ export function DiscoveryWorkbench({
   useEffect(() => {
     setLiveMapEngagement(mapPreview?.painEngagement ?? emptyMapEngagement());
   }, [mapPreview?.painEngagement]);
-  /** Land on the journey map when steps exist; discovery tree stays collapsed until opened. */
+  /** Land on the journey map when steps exist; tree stays minimized until scope tab is opened. */
   const [mapScopeMode, setMapScopeMode] = useState(() => hasMapSteps);
   const [treeCollapsed, setTreeCollapsed] = useState(() => hasMapSteps || requirements.length === 0);
   const [, startDelete] = useTransition();
-
-  const mapScopeModeRef = useRef(mapScopeMode);
-  useEffect(() => {
-    if (mapScopeMode && !mapScopeModeRef.current) {
-      setTreeCollapsed(true);
-    }
-    mapScopeModeRef.current = mapScopeMode;
-  }, [mapScopeMode]);
 
   useEffect(() => {
     setItems(dedupeDiscoveryRequirements(requirements));
@@ -123,7 +115,7 @@ export function DiscoveryWorkbench({
     setDetailEnterToken(0);
     if (hasMapSteps) {
       setMapScopeMode(true);
-      setTreeCollapsed(true);
+      setTreeCollapsed(false);
     }
   }, [hasMapSteps]);
 

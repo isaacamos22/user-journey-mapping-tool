@@ -38,7 +38,7 @@ export function CursorImportPanel() {
         <ol className="space-y-3">
           {STEPS.map((line, i) => (
             <li key={line} className="flex gap-3 text-sm text-muted">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-bold text-white">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
                 {i + 1}
               </span>
               <span className="pt-0.5 leading-snug">{line}</span>
@@ -48,7 +48,7 @@ export function CursorImportPanel() {
 
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted uppercase tracking-wide">Prompt for Cursor</p>
-          <pre className="max-h-40 overflow-y-auto rounded-lg border border-border bg-canvas/80 p-3 text-[11px] leading-relaxed text-foreground whitespace-pre-wrap font-mono">
+          <pre className="max-h-40 overflow-y-auto rounded-lg border border-border bg-canvas/80 p-3 text-xs leading-relaxed text-foreground whitespace-pre-wrap font-mono">
             {CURSOR_IMPORT_CHAT_PROMPT}
           </pre>
           <button

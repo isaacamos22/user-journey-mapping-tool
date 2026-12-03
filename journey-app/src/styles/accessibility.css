@@ -1,0 +1,118 @@
+/**
+ * WCAG 2.2 AA — shared typography floors, contrast enhancement, and map UI text.
+ * Color pairs are tuned in tokens.css (--foreground, --muted, etc.).
+ */
+
+:root {
+  --text-min-body: 1rem;
+  --text-min-ui: 0.75rem;
+  --text-min-ui-line: 1.25rem;
+  --touch-target-comfortable: 2.75rem;
+}
+
+/* 16px body default (readable without zoom). */
+body {
+  font-size: var(--text-min-body);
+  line-height: 1.5;
+}
+
+/* Secondary copy: never below 12px in product UI. */
+.text-ui-min {
+  font-size: var(--text-min-ui);
+  line-height: var(--text-min-ui-line);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --muted-subtle: var(--muted);
+    --ios-label-secondary: var(--muted);
+    --outline: color-mix(in srgb, var(--foreground) 42%, var(--border));
+    --border: color-mix(in srgb, var(--foreground) 35%, var(--border));
+    --map-flow-edge-muted: color-mix(in srgb, var(--foreground) 55%, var(--canvas));
+    --map-flow-edge-alternate: color-mix(in srgb, var(--foreground) 62%, var(--canvas));
+  }
+
+  .journey-map-zoom-lod-segment:not(.journey-map-zoom-lod-segment--active) {
+    opacity: 1;
+  }
+
+  .journey-phase-timeline-arrow:disabled {
+    opacity: 1;
+    color: var(--muted-subtle);
+  }
+}
+
+/* Map zoom rail — opacity alone must not drop below ~4.5:1 effective contrast. */
+.journey-map-zoom-lod-segment:not(.journey-map-zoom-lod-segment--active) {
+  opacity: 1;
+  color: var(--muted);
+}
+
+.journey-map-zoom-lod-segment:not(.journey-map-zoom-lod-segment--active) .journey-map-zoom-lod-segment-label {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.journey-map-zoom-lod-segment-hint {
+  opacity: 1;
+  color: var(--muted-subtle);
+}
+
+.journey-map-zoom-lod-segment:not(.journey-map-zoom-lod-segment--active) .journey-map-zoom-lod-segment-hint {
+  color: var(--muted-subtle);
+}
+
+.journey-phase-timeline-arrow:disabled {
+  opacity: 1;
+  color: var(--muted-subtle);
+}
+
+.journey-map-action-label,
+.journey-map-phase-pill {
+  font-size: var(--text-min-ui);
+}
+
+.journey-map-zoom-lod-rail-kicker,
+.journey-map-zoom-lod-rail-zoom,
+.journey-map-zoom-lod-segment-label,
+.journey-map-zoom-lod-segment-hint,
+.journey-map-pain-label {
+  font-size: var(--text-min-ui);
+  line-height: var(--text-min-ui-line);
+}
+
+.journey-map-bullet-item__notes-pin {
+  font-size: var(--text-min-ui);
+}
+
+.discovery-scope-panel__badge {
+  font-size: var(--text-min-ui);
+  min-width: 1.125rem;
+  height: 1.125rem;
+  line-height: var(--text-min-ui-line);
+}
+
+/* WCAG 2.4.1 — bypass block */
+.skip-to-main {
+  position: fixed;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.5rem;
+  border: 2px solid var(--brand);
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: var(--text-min-ui);
+  font-weight: 600;
+  line-height: var(--text-min-ui-line);
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.15s ease;
+}
+
+.skip-to-main:focus-visible {
+  transform: translateY(0);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

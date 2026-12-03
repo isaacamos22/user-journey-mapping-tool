@@ -23,7 +23,7 @@ export function MapZoomLodRail() {
   }, [detailLevel]);
 
   return (
-    <Panel position="top-left" className="journey-map-zoom-lod-rail nopan nodrag">
+    <Panel position="top-right" className="journey-map-zoom-lod-rail nopan nodrag">
       <header className="journey-map-zoom-lod-rail-head">
         <span className="journey-map-zoom-lod-rail-kicker">View</span>
         <span className="journey-map-zoom-lod-rail-zoom tabular-nums" aria-live="polite">

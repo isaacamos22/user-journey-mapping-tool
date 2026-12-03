@@ -29,7 +29,7 @@ export function DiscoveryDetailHeader({
   /** Sheet editors show title in the body; hide duplicate headline. */
   sheet?: boolean;
   parentRequirement?: { tag: string; title: string; onOpen: () => void };
-  /** Closes the detail sheet; clears tree selection and returns to the map when available. */
+  /** Closes the detail sheet and returns to the journey map with the floating discovery panel. */
   onCloseViewer?: () => void;
   mapReference?: {
     references?: DiscoveryReference;

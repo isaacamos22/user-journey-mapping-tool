@@ -8,6 +8,7 @@ import {
 import { UserMenu } from "@/components/layout/UserMenu";
 import { GuestAwareGlobalNav } from "@/components/layout/GuestAwareGlobalNav";
 import { AppShellMain } from "@/components/layout/AppShellMain";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 function HomeBrandLink() {
   return (
@@ -39,6 +40,9 @@ export function AppShell({
       className="flex min-h-screen flex-col"
       style={{ "--app-header-px": `${headerPx}px` } as React.CSSProperties}
     >
+      <a href="#main-content" className="skip-to-main">
+        Skip to main content
+      </a>
       <header className="fixed top-0 left-0 right-0 z-[60] h-14 bg-brand text-white shadow-sm">
         {isJourney ? (
           <div className="w-full px-3 sm:px-4 lg:px-6 h-14 flex items-center gap-2">
@@ -49,7 +53,8 @@ export function AppShell({
             <div className="flex shrink-0 justify-center px-1 max-w-[min(52vw,520px)] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {journeyNav}
             </div>
-            <div className="flex flex-1 min-w-0 justify-end items-center">
+            <div className="flex flex-1 min-w-0 justify-end items-center gap-1">
+              <ThemeToggle />
               <GuestAwareGlobalNav />
               <UserMenu />
             </div>
@@ -57,7 +62,8 @@ export function AppShell({
         ) : (
           <div className="w-full px-4 lg:px-6 h-14 flex items-center gap-2">
             <HomeBrandLink />
-            <div className="ml-auto flex items-center">
+            <div className="ml-auto flex items-center gap-1">
+              <ThemeToggle />
               <GuestAwareGlobalNav />
               <UserMenu />
             </div>

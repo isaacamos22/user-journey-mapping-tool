@@ -86,7 +86,7 @@ export function JourneyInsightsPanel({
                     className="group flex w-full items-center gap-2 rounded-lg bg-surface px-2 py-2 text-left transition-colors hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                   >
                     <span
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[11px] font-bold tabular-nums"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-bold tabular-nums"
                       style={{ backgroundColor: `${color}22`, color }}
                       aria-hidden
                     >
@@ -96,7 +96,7 @@ export function JourneyInsightsPanel({
                       <span className="block text-xs font-semibold leading-snug text-foreground line-clamp-1">
                         {h.phaseTitle}
                       </span>
-                      <span className="block text-[11px] leading-snug text-on-surface-variant line-clamp-1">
+                      <span className="block text-xs leading-snug text-on-surface-variant line-clamp-1">
                         {h.snippet}
                       </span>
                     </span>

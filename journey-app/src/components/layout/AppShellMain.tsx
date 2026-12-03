@@ -30,6 +30,8 @@ export function AppShellMain({
   const flushHeader = FLUSH_HEADER_PATHS.has(pathname);
   return (
     <main
+      id="main-content"
+      tabIndex={-1}
       className={cn(
         "mx-auto w-full flex-1 min-h-0",
         className,

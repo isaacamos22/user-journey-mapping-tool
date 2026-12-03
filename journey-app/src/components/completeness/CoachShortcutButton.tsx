@@ -39,7 +39,7 @@ export function CoachShortcutButton({
       className={cn(
         "mt-1.5 inline-flex items-center gap-1 rounded-md bg-brand/12 px-2 py-1 font-semibold text-brand",
         "hover:bg-brand/18 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand",
-        compact ? "text-[11px]" : "text-xs"
+        compact ? "text-xs" : "text-xs"
       )}
     >
       {label}

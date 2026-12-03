@@ -110,7 +110,7 @@ export function MapActionEngagementToolbar({
         onRemove={fac.removeComment}
       />
       {fac.comments.length > 0 && !commentOpen ? (
-        <p className="mt-1 hidden text-[10px] text-muted group-hover/action-engage:block">
+        <p className="mt-1 hidden text-xs text-muted group-hover/action-engage:block">
           {fac.comments.length} facilitator note{fac.comments.length === 1 ? "" : "s"}
         </p>
       ) : null}

@@ -107,14 +107,14 @@ export function MapFacilitatorNotesPanel({
   if (!commentOpen || !canEngage) return null;
   return (
     <div
-      className="journey-map-facilitator-notes mt-1.5 space-y-1.5 text-[11px]"
+      className="journey-map-facilitator-notes mt-1.5 space-y-1.5 text-xs"
       onClick={(e) => e.stopPropagation()}
     >
       {comments.map((c) => (
         <div key={c.id} className="group/comment flex gap-1 pl-0.5">
           {editingId === c.id ? (
             <textarea
-              className="journey-map-facilitator-notes-field min-h-[2.5rem] w-full resize-y text-[11px]"
+              className="journey-map-facilitator-notes-field min-h-[2.5rem] w-full resize-y text-xs"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
             />
@@ -172,7 +172,7 @@ export function MapFacilitatorNotesPanel({
       {editingId == null ? (
         <div className="flex items-end gap-1.5">
           <textarea
-            className="journey-map-facilitator-notes-field min-h-[2.25rem] min-w-0 flex-1 resize-y text-[11px]"
+            className="journey-map-facilitator-notes-field min-h-[2.25rem] min-w-0 flex-1 resize-y text-xs"
             placeholder="Facilitator note for discovery…"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

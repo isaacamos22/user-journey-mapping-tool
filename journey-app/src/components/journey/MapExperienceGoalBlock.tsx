@@ -30,13 +30,13 @@ export function MapExperienceGoalBlock({
 
   return (
     <div className="journey-map-goal-block mt-1.5">
-      <p className={`journey-map-body italic text-foreground/80 ${wrapText}`}>
+      <p className={`journey-map-body italic ${wrapText}`}>
         Goal · <MapTextWithHighlight text={display} highlight={highlight} />
       </p>
       {hasMore ? (
         <button
           type="button"
-          className="journey-map-goal-expand mt-1 text-[11px] font-medium text-brand hover:underline"
+          className="journey-map-goal-expand mt-1 text-xs font-medium text-brand hover:underline"
           onClick={toggleGoals}
         >
           {expanded ? "Show less" : "Show all goals"}

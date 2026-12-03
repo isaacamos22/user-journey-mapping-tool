@@ -36,7 +36,8 @@ import {
   registerEdgeBundle,
 } from "@/lib/journey/mapFlowEdgeGeometry";
 import { JourneyMapFlowEdge } from "@/components/journey/JourneyMapFlowEdge";
-import { mapFlowEdgeStyle } from "@/lib/journey/mapFlowEdgeStyles";
+import { mapFlowEdgeStyle, type MapColorScheme } from "@/lib/journey/mapFlowEdgeStyles";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import {
   layoutActionSubgraphDagre,
   subgraphWidthPx,
@@ -138,8 +139,9 @@ const handleClass =
 /** Same anchor on every phase card so inter-phase connectors stay horizontal. */
 const PHASE_FLOW_HANDLE_TOP_PX = 52;
 const phaseFlowHandleStyle = { top: PHASE_FLOW_HANDLE_TOP_PX };
-/** Same anchor on sibling action cards in one lane (icon + label band). */
-const actionFlowHandleStyle = { top: JOURNEY_MAP_ACTION_FLOW_HANDLE_TOP_PX };
+const actionFlowHandleBandStyle = { top: JOURNEY_MAP_ACTION_FLOW_HANDLE_TOP_PX };
+const actionFlowHandleTopStyle = { top: 0 };
+const actionFlowHandleBottomStyle = { bottom: 0 };
 
 const wrapText = "min-w-0 max-w-full whitespace-normal break-words";
 
@@ -408,21 +410,21 @@ function JourneyCanvasNode({
               position={Position.Left}
               id="flow-in"
               className={`${handleClass} !bg-brand`}
-              style={actionFlowHandleStyle}
+              style={actionFlowHandleBandStyle}
             />
             <Handle
               type="target"
               position={Position.Top}
               id="flow-in-top"
               className={`${handleClass} !bg-brand`}
-              style={actionFlowHandleStyle}
+              style={actionFlowHandleTopStyle}
             />
             <Handle
               type="target"
               position={Position.Bottom}
               id="flow-in-bottom"
               className={`${handleClass} !bg-brand`}
-              style={actionFlowHandleStyle}
+              style={actionFlowHandleBottomStyle}
             />
           </>
         ) : null}
@@ -433,21 +435,21 @@ function JourneyCanvasNode({
               position={Position.Right}
               id="flow-out"
               className={`${handleClass} !bg-brand`}
-              style={actionFlowHandleStyle}
+              style={actionFlowHandleBandStyle}
             />
             <Handle
               type="source"
               position={Position.Top}
               id="flow-out-top"
               className={`${handleClass} !bg-brand`}
-              style={actionFlowHandleStyle}
+              style={actionFlowHandleTopStyle}
             />
             <Handle
               type="source"
               position={Position.Bottom}
               id="flow-out-bottom"
               className={`${handleClass} !bg-brand`}
-              style={actionFlowHandleStyle}
+              style={actionFlowHandleBottomStyle}
             />
           </>
         ) : null}
@@ -482,7 +484,12 @@ function JourneyCanvasNode({
             className={`${handleClass} !bg-brand`}
             style={phaseFlowHandleStyle}
           />
-          <Handle type="source" position={Position.Bottom} id="nest-out" className={handleClass} />
+          <Handle
+            type="source"
+            position={Position.Bottom}
+            id="nest-out"
+            className={handleClass}
+          />
         </>
       ) : (
         <>
@@ -496,21 +503,21 @@ function JourneyCanvasNode({
                 position={Position.Left}
                 id="flow-in"
                 className={`${handleClass} !bg-brand`}
-                style={actionFlowHandleStyle}
+                style={actionFlowHandleBandStyle}
               />
               <Handle
                 type="target"
                 position={Position.Top}
                 id="flow-in-top"
                 className={`${handleClass} !bg-brand`}
-                style={actionFlowHandleStyle}
+                style={actionFlowHandleTopStyle}
               />
               <Handle
                 type="target"
                 position={Position.Bottom}
                 id="flow-in-bottom"
                 className={`${handleClass} !bg-brand`}
-                style={actionFlowHandleStyle}
+                style={actionFlowHandleBottomStyle}
               />
             </>
           ) : null}
@@ -521,21 +528,21 @@ function JourneyCanvasNode({
                 position={Position.Right}
                 id="flow-out"
                 className={`${handleClass} !bg-brand`}
-                style={actionFlowHandleStyle}
+                style={actionFlowHandleBandStyle}
               />
               <Handle
                 type="source"
                 position={Position.Top}
                 id="flow-out-top"
                 className={`${handleClass} !bg-brand`}
-                style={actionFlowHandleStyle}
+                style={actionFlowHandleTopStyle}
               />
               <Handle
                 type="source"
                 position={Position.Bottom}
                 id="flow-out-bottom"
                 className={`${handleClass} !bg-brand`}
-                style={actionFlowHandleStyle}
+                style={actionFlowHandleBottomStyle}
               />
             </>
           ) : null}
@@ -941,7 +948,8 @@ function buildGraph(
   flowLinks: FlowLink[] = [],
   measuredHeights: Record<string, number> = {},
   layoutDetailLevel: MapDetailLevel = "detail",
-  layoutZoom?: number
+  layoutZoom?: number,
+  colorScheme: MapColorScheme = "light",
 ) {
   const roots = steps.filter((s) => !s.parentStepId).sort((a, b) => a.order - b.order);
   const childrenByParent = buildChildrenByParent(steps);
@@ -1146,23 +1154,32 @@ function buildGraph(
     for (const root of phaseRoots) {
       if (!firstRootId) firstRootId = root.id;
       lastRootId = root.id;
-      const runs = childRunsForParent(root.id, childrenByParent.get(root.id) ?? [], flowLinks);
+      const children = childrenByParent.get(root.id) ?? [];
+      const childIds = new Set(children.map((c) => c.id));
+      const crossLinkKeys = new Set(
+        crossEdges.map((l) => `${l.fromStepId}:${l.toStepId}`)
+      );
 
-      for (const run of runs) {
-        if (stackActions) continue;
-        for (let i = 0; i < run.length - 1; i++) {
-          const from = run[i]!;
-          const to = run[i + 1]!;
+      if (!stackActions) {
+        for (const link of flowLinks) {
+          if (!childIds.has(link.fromStepId) || !childIds.has(link.toStepId)) continue;
+          const linkKey = `${link.fromStepId}:${link.toStepId}`;
+          if (crossLinkKeys.has(linkKey)) continue;
+          const edgeId = `e-chain-${link.fromStepId}-${link.toStepId}`;
+          if (edges.some((e) => e.id === edgeId)) continue;
           edges.push({
-            id: `e-chain-${from.id}-${to.id}`,
-            source: from.id,
-            target: to.id,
+            id: edgeId,
+            source: link.fromStepId,
+            target: link.toStepId,
             sourceHandle: "flow-out",
             targetHandle: "flow-in",
             type: "journeyMapFlow",
             animated: true,
             data: { route: "chain" },
-            style: mapFlowEdgeStyle("primary"),
+            style: mapFlowEdgeStyle(
+              link.kind === "alternate" ? "alternate" : "primary",
+              colorScheme,
+            ),
           });
         }
       }
@@ -1176,7 +1193,7 @@ function buildGraph(
           type: "journeyMapFlow",
           animated: true,
           data: { route: "phase" },
-          style: mapFlowEdgeStyle("muted"),
+          style: mapFlowEdgeStyle("muted", colorScheme),
         });
       }
       prevInPhaseId = root.id;
@@ -1192,7 +1209,7 @@ function buildGraph(
         type: "journeyMapFlow",
         animated: true,
         data: { route: "phase" },
-        style: mapFlowEdgeStyle("primary"),
+        style: mapFlowEdgeStyle("primary", colorScheme),
       });
     }
 
@@ -1219,7 +1236,7 @@ function buildGraph(
       type: "journeyMapFlow",
       animated: true,
       data: { route: "flow" },
-      style: mapFlowEdgeStyle(alternate ? "alternate" : "primary"),
+      style: mapFlowEdgeStyle(alternate ? "alternate" : "primary", colorScheme),
     });
   }
 
@@ -1303,6 +1320,7 @@ function JourneyCanvasInner({
   }, []);
   const { detailLevel, layoutDetailLevel, tierTransition, setViewLevel } =
     useMapDetailLevel(onLayoutTierSettled);
+  const { resolved: colorScheme } = useTheme();
   layoutTierRef.current = layoutDetailLevel;
   const measureNodeIds = useMemo(() => {
     const roots = steps.filter((s) => !s.parentStepId);
@@ -1381,7 +1399,9 @@ function JourneyCanvasInner({
         phaseTitles,
         flowLinks,
         layoutHeights,
-        layoutDetailLevel
+        layoutDetailLevel,
+        undefined,
+        colorScheme,
       ),
     [
       steps,
@@ -1390,6 +1410,7 @@ function JourneyCanvasInner({
       flowLinks,
       layoutHeights,
       layoutDetailLevel,
+      colorScheme,
     ]
   );
 

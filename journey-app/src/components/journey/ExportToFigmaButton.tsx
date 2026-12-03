@@ -109,7 +109,7 @@ export function ExportToFigmaButton({
 
           <div className="space-y-2">
             <p className="text-xs font-medium uppercase tracking-wide text-muted">Prompt for Cursor</p>
-            <pre className="max-h-52 overflow-y-auto rounded-lg border border-border bg-canvas/80 p-3 text-[11px] leading-relaxed text-foreground whitespace-pre-wrap font-mono">
+            <pre className="max-h-52 overflow-y-auto rounded-lg border border-border bg-canvas/80 p-3 text-xs leading-relaxed text-foreground whitespace-pre-wrap font-mono">
               {prompt}
             </pre>
             <button

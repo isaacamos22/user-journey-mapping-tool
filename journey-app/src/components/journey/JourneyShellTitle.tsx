@@ -17,14 +17,14 @@ export function JourneyShellTitle({
         title={`${title} — ${score}% complete`}
       >
         <span className="font-semibold">{title}</span>
-        <span className="text-white/80 font-normal text-xs ml-1.5">{score}%</span>
+        <span className="text-white font-normal text-xs ml-1.5">{score}%</span>
       </p>
       {importQuality ? (
         <ImportCleanlinessBadge
           quality={importQuality}
           compact
           tone="on-brand"
-          className="shrink-0 !text-[10px]"
+          className="shrink-0 text-xs"
         />
       ) : null}
     </div>

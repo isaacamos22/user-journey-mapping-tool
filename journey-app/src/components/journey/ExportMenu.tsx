@@ -74,7 +74,9 @@ export function ExportMenu({
     busy.current = true;
     const el = document.getElementById(captureId);
     if (el) {
-      const dataUrl = await toPng(el, { pixelRatio: 2, backgroundColor: "#ffffff" });
+      const bg =
+        getComputedStyle(document.documentElement).classList.contains("dark") ? "#0e1118" : "#ffffff";
+      const dataUrl = await toPng(el, { pixelRatio: 2, backgroundColor: bg });
       saveAs(dataUrl, "journey-summary.png");
     }
     busy.current = false;

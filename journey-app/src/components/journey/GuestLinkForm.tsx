@@ -53,7 +53,7 @@ function CopyGuestLink({ token }: { token: string }) {
     <div className="rounded-lg border border-border bg-canvas p-3 space-y-2">
       <p className="text-xs text-muted uppercase tracking-wide">Guest link (view access, 30 days)</p>
       <div className="flex gap-2">
-        <input readOnly value={href} className="flex-1 text-xs rounded border border-border px-2 py-1.5 bg-white" />
+        <input readOnly value={href} className="flex-1 text-xs rounded border border-border px-2 py-1.5 bg-surface" />
         <button
           type="button"
           className="text-xs font-medium text-brand px-2"

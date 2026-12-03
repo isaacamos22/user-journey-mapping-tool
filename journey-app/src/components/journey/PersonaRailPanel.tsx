@@ -135,7 +135,7 @@ export function PersonaRailPanel({
                       <div className="min-w-0">
                         <p className="text-sm font-semibold leading-tight">{p.name}</p>
                         {p.role ? (
-                          <p className="m3-caption mt-0.5 break-words leading-snug text-foreground/85">{p.role}</p>
+                          <p className="m3-caption mt-0.5 break-words leading-snug">{p.role}</p>
                         ) : readOnly ? (
                           <p className="m3-caption mt-0.5 text-muted italic">Role not captured in import</p>
                         ) : null}
@@ -178,7 +178,7 @@ export function PersonaRailPanel({
                           {personaTagList(p.tags).map((tag) => (
                             <li
                               key={tag}
-                              className="max-w-full break-words rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-medium text-foreground/90"
+                              className="max-w-full break-words rounded-full bg-surface-container-high px-2 py-0.5 text-xs font-medium text-foreground"
                             >
                               {tag}
                             </li>
@@ -187,8 +187,8 @@ export function PersonaRailPanel({
                       ) : null}
                       {p.goals ? (
                         <div className="rounded-lg bg-surface-container px-3 py-2.5">
-                          <p className="m3-eyebrow mb-1.5 text-[10px]">Goals</p>
-                          <ul className="m3-caption space-y-1 leading-snug text-foreground/90 list-disc pl-4">
+                          <p className="m3-eyebrow mb-1.5 text-xs">Goals</p>
+                          <ul className="m3-body-muted space-y-1 leading-snug list-disc pl-4">
                             {splitSentences(p.goals).map((line) => (
                               <li key={line}>{line}</li>
                             ))}
@@ -197,8 +197,8 @@ export function PersonaRailPanel({
                       ) : null}
                       {p.frustrations ? (
                         <div className="rounded-lg bg-surface-container px-3 py-2.5">
-                          <p className="m3-eyebrow mb-1.5 text-[10px]">Frustrations & pressures</p>
-                          <ul className="m3-caption space-y-1 leading-snug text-foreground/90 list-disc pl-4">
+                          <p className="m3-eyebrow mb-1.5 text-xs">Frustrations & pressures</p>
+                          <ul className="m3-body-muted space-y-1 leading-snug list-disc pl-4">
                             {splitSentences(p.frustrations).map((line) => (
                               <li key={line}>{line}</li>
                             ))}

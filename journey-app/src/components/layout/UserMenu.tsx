@@ -20,7 +20,7 @@ export async function UserMenu() {
   return (
     <div className="flex items-center gap-2 pl-2 border-l border-white/20 ml-2">
       <span
-        className="hidden sm:inline text-xs text-white/90 max-w-[160px] truncate"
+        className="hidden sm:inline text-xs text-white max-w-[160px] truncate"
         title={user.isGuest ? String(user.name) : user.email}
       >
         {label}

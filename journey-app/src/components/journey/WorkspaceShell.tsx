@@ -34,7 +34,7 @@ export function WorkspaceShell({
         <WorkspaceStepFocus />
       </Suspense>
       <div
-        className="fixed left-0 right-0 z-10 bg-white"
+        className="fixed left-0 right-0 z-10 bg-surface"
         style={{ top: APP_HEADER_PX, bottom: 0 }}
         aria-label="Journey mapping canvas"
       >
